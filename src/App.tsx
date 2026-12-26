@@ -210,7 +210,6 @@ function App() {
   const card = (x:Item,kind:string,index=0) => {
     const url = safeHref(x.external_url || '');
     const embed = kind === 'Projet' && url ? driveEmbed(url) : '';
-    const video = !!embed;
     const youtube = kind === 'Projet' && url ? (()=>{try{const u=new URL(url);if(['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)){const id=u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop();return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):''}if(u.hostname==='youtu.be'){const id=u.pathname.split('/').filter(Boolean)[0];return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id):''}}catch{}return ''})() : '';
     const vimeo = kind === 'Projet' && url ? (()=>{try{const u=new URL(url);if(u.hostname==='vimeo.com'||u.hostname==='www.vimeo.com'){const id=u.pathname.split('/').filter(Boolean)[0];return /^\\d+$/.test(id||'')?'https://player.vimeo.com/video/'+id:''}}catch{}return ''})() : '';
     const iframe = embed || youtube || vimeo;
