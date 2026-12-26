@@ -2,9 +2,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 const dist = 'dist';
-const siteUrl = (process.env.VITE_SITE_URL || '').replace(/\\/$/, '');
+const siteUrl = (process.env.VITE_SITE_URL || '').replace(/\/$/, '');
 const noindex = (process.env.VITE_NOINDEX || 'true').toLowerCase() === 'true';
-const imageUrl = siteUrl ? siteUrl + '/og-cover.svg' : '/og-cover.svg';
+const imageUrl = (siteUrl || '') + '/og-cover.svg';
 
 const pages = [
   { path:'/', title:'Un Random | Studio de production créative', description:'Studio de production indépendant : audiovisuel, design graphique, événementiel et création de contenu. Un interlocuteur pour concevoir et produire vos projets.', heading:'Produire mieux. Créer ensemble.', body:'Un Random réunit les talents, les idées et les moyens de production pour donner vie aux projets audiovisuels, visuels et événementiels.' },
@@ -22,17 +22,40 @@ const pages = [
 ];
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const setMeta = (html, attr, key, value) => {
-  const pattern = new RegExp('<meta\\s+' + attr + '="' + key.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&') + '"\\s+content="[^"]*"\\s*\\/? >'.replace('\\/? ', '\\/?'));
+const newline = String.fromCharCode(10);
+
+function setMeta(html, attr, key, value) {
+  const marker = '<meta ' + attr + '="' + key + '"';
+  const start = html.indexOf(marker);
   const tag = '<meta ' + attr + '="' + key + '" content="' + escapeHtml(value) + '" />';
-  if (pattern.test(html)) return html.replace(pattern, tag);
-  return html.replace('</head>', '    ' + tag + '\\n  </head>');
-};
+  if (start >= 0) {
+    const end = html.indexOf('>', start);
+    if (end >= 0) return html.slice(0, start) + tag + html.slice(end + 1);
+  }
+  return html.replace('</head>', '    ' + tag + newline + '  </head>');
+}
+
+function setCanonical(html, canonicalUrl) {
+  const marker = '<link rel="canonical"';
+  const start = html.indexOf(marker);
+  const tag = '<link rel="canonical" href="' + escapeHtml(canonicalUrl) + '" />';
+  if (start >= 0) {
+    const end = html.indexOf('>', start);
+    if (end >= 0) return html.slice(0, start) + tag + html.slice(end + 1);
+  }
+  return html.replace('</head>', '    ' + tag + newline + '  </head>');
+}
+
 const staticIndex = await readFile(join(dist, 'index.html'), 'utf8');
 
 for (const page of pages) {
   let html = staticIndex;
-  html = html.replace(/<title>[^<]*<\\/title>/, '<title>' + escapeHtml(page.title) + '</title>');
+  const titleStart = html.indexOf('<title>');
+  const titleEnd = html.indexOf('</title>');
+  if (titleStart >= 0 && titleEnd > titleStart) {
+    html = html.slice(0, titleStart) + '<title>' + escapeHtml(page.title) + '</title>' + html.slice(titleEnd + 8);
+  }
+
   html = setMeta(html, 'name', 'description', page.description);
   html = setMeta(html, 'name', 'robots', noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
   html = setMeta(html, 'property', 'og:title', page.title);
@@ -42,11 +65,7 @@ for (const page of pages) {
   html = setMeta(html, 'name', 'twitter:description', page.description);
   html = setMeta(html, 'name', 'twitter:image', imageUrl);
 
-  if (siteUrl) {
-    const canonical = '<link rel="canonical" href="' + escapeHtml(siteUrl + page.path) + '" />';
-    if (/<link\\s+rel="canonical"/.test(html)) html = html.replace(/<link\\s+rel="canonical"[^>]*\\/? >/,'    ' + canonical);
-    else html = html.replace('</head>', '    ' + canonical + '\\n  </head>');
-  }
+  if (siteUrl) html = setCanonical(html, siteUrl + page.path);
 
   const jsonLd = {
     '@context':'https://schema.org',
@@ -58,8 +77,15 @@ for (const page of pages) {
     isPartOf:{'@type':'WebSite',name:'Un Random',...(siteUrl?{url:siteUrl}:{})}
   };
   const ldTag = '<script id="unrandom-prerender-jsonld" type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g,'\\u003c') + '</script>';
-  if (html.includes('id="unrandom-jsonld"')) html = html.replace(/<script id="unrandom-jsonld"[^>]*>[\\s\\S]*?<\\/script>/, ldTag);
-  else html = html.replace('</head>', '    ' + ldTag + '\\n  </head>');
+  const existingLdMarker = 'id="unrandom-jsonld"';
+  if (html.includes(existingLdMarker)) {
+    const markerIndex = html.indexOf(existingLdMarker);
+    const scriptStart = html.lastIndexOf('<script', markerIndex);
+    const scriptEnd = html.indexOf('</script>', markerIndex);
+    if (scriptStart >= 0 && scriptEnd >= 0) html = html.slice(0, scriptStart) + ldTag + html.slice(scriptEnd + 9);
+  } else {
+    html = html.replace('</head>', '    ' + ldTag + newline + '  </head>');
+  }
 
   const fallback = '<main id="seo-fallback" class="seo-fallback"><p>UN RANDOM / STUDIO DE PRODUCTION</p><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.body) + '</p><p><a href="/contact">Présenter un projet</a></p></main>';
   html = html.replace('<div id="root"></div>', '<div id="root">' + fallback + '</div>');
@@ -70,13 +96,13 @@ for (const page of pages) {
 }
 
 const robots = noindex
-  ? 'User-agent: *\\nDisallow: /\\n'
-  : 'User-agent: *\\nAllow: /\\n\\nSitemap: ' + (siteUrl || 'https://unrandom.fr') + '/sitemap.xml\\n';
+  ? 'User-agent: *' + newline + 'Disallow: /' + newline
+  : 'User-agent: *' + newline + 'Allow: /' + newline + newline + 'Sitemap: ' + (siteUrl || 'https://unrandom.fr') + '/sitemap.xml' + newline;
 await writeFile(join(dist, 'robots.txt'), robots, 'utf8');
 
 if (!noindex && siteUrl) {
-  const entries = pages.map((p) => '  <url><loc>' + escapeHtml(siteUrl + p.path) + '</loc></url>').join('\\n');
-  const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + entries + '\\n</urlset>\\n';
+  const entries = pages.map((p) => '  <url><loc>' + escapeHtml(siteUrl + p.path) + '</loc></url>').join(newline);
+  const sitemap = '<?xml version="1.0" encoding="UTF-8"?>' + newline + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + newline + entries + newline + '</urlset>' + newline;
   await writeFile(join(dist, 'sitemap.xml'), sitemap, 'utf8');
 }
 
