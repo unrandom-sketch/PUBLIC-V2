@@ -139,9 +139,12 @@ function App() {
     setMeta('og:site_name','Un Random',true);
     setMeta('og:title',title,true);
     setMeta('og:description',description,true);
+    const socialImage = (String(import.meta.env.VITE_SITE_URL||'').replace(/\/$/,'') || location.origin) + '/og-cover.svg';
+    setMeta('og:image',socialImage,true);
     setMeta('twitter:card','summary_large_image');
     setMeta('twitter:title',title);
     setMeta('twitter:description',description);
+    setMeta('twitter:image',socialImage);
     setMeta('robots',import.meta.env.VITE_NOINDEX==='true'?'noindex,nofollow':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1');
     const base = String(import.meta.env.VITE_SITE_URL||'').replace(/\/$/,'');
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
