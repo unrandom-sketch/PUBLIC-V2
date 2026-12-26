@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: gpt-public-checks-${{ github.workflow }}-${{ github.ref }}
+  group: public-v2-checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   quality:
