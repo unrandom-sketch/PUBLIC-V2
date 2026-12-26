@@ -2,6 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://unrandom.fr/</loc><priority>1.0</priority></url>
   <url><loc>https://unrandom.fr/services</loc><priority>0.9</priority></url>
+  <url><loc>https://unrandom.fr/audiovisuel</loc><priority>0.9</priority></url>
+  <url><loc>https://unrandom.fr/graphisme</loc><priority>0.9</priority></url>
+  <url><loc>https://unrandom.fr/evenementiel</loc><priority>0.9</priority></url>
+  <url><loc>https://unrandom.fr/marketing</loc><priority>0.8</priority></url>
+  <url><loc>https://unrandom.fr/creation</loc><priority>0.8</priority></url>
+  <url><loc>https://unrandom.fr/streaming</loc><priority>0.8</priority></url>
   <url><loc>https://unrandom.fr/portfolio</loc><priority>0.8</priority></url>
   <url><loc>https://unrandom.fr/collaborateurs</loc><priority>0.7</priority></url>
   <url><loc>https://unrandom.fr/evenements</loc><priority>0.7</priority></url>
