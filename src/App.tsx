@@ -1,7 +1,7 @@
 import{useEffect,useMemo,useState,type FormEvent}from'react';import{ArrowDown,ArrowRight,ArrowUpRight,Instagram,Menu,X,Plus,MoveUpRight,Mail,Check,LoaderCircle}from'lucide-react';
 const API=(import.meta.env.VITE_API_BASE_URL||'https://dev-api.unrandom.fr').replace(/\/$/,'');
 type Item=Record<string,any>&{id:string};
-const roles=(c:Item)=>[...(c.roles||[]),...(c.professions||[]),...(c.specialties||[])].map((x:any)=>typeof x==='string'?x:x.label||x.name||'').filter(Boolean);
+const roles=(c:Item)=>{let extra:any[]=[];try{extra=Array.isArray(c.specialties)?c.specialties:JSON.parse(c.specialties_json||'[]')}catch{};return Array.from(new Set([c.category,...extra,...(Array.isArray(c.roles)?c.roles:[]),...(Array.isArray(c.professions)?c.professions:[])].map((x:any)=>typeof x==='string'?x:x?.label||x?.name||'').filter(Boolean).map((x:string)=>x.replace(/_/g,' ').replace(/^./,v=>v.toUpperCase()))))};
 const name=(c:Item)=>c.display_name||c.name||c.title||'Profil du réseau';
 const url=(v:string)=>{try{const u=new URL(v);return['http:','https:'].includes(u.protocol)?u.toString():''}catch{return''}};
 const image=(key:string)=>key?API+'/api/v1/public/files/'+encodeURIComponent(key):'';
