@@ -1,3 +1,0 @@
-# Preview-safe default: do not index PUBLIC-V2 until the production domain is assigned.
-User-agent: *
-Disallow: /

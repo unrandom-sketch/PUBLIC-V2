@@ -1,48 +1,33 @@
-# PUBLIC-V2 | Un Random
+# Un Random — Public V3
 
-Nouvelle version indépendante du site public Un Random. Ce dépôt n'altère ni GPT-PUBLIC, ni GPT-CRM, ni GPT-API, ni le site historique.
-
-## Fonctionnalités
-
-- Pages Accueil, Services, Portfolio, Collaborateurs, Événements et Contact.
-- Contenus publics lus depuis GPT-API : prestations, profils, réalisations et événements.
-- Fiches de talents avec spécialités, réseaux sociaux, audiences publiques et réalisations associées.
-- Formulaires contact, devis qualifié, candidature et suggestion d'événement.
-- Thèmes sombre et clair, navigation mobile, filtres et fiches détaillées.
-- Métadonnées SEO dynamiques, Open Graph, Twitter Cards, JSON-LD WebSite, sitemap et politique robots preview-safe.
-- Protection des erreurs réseau, timeout API, gestion du rate limit et isolation des cookies CRM.
+Refonte du site public Un Random : portfolio éditorial sombre, accents or froid/argent, portes interactives, réseau de talents, projets et formulaire relié à l'API publique.
 
 ## Stack
-
 - React 19 + TypeScript
-- Vite
-- Cloudflare Pages + Wrangler
+- Vite 6
+- CSS responsive sans framework lourd
+- Lucide React
 
 ## Développement
-
 ```bash
 npm install
 npm run dev
-npm run typecheck
-npm run build
 ```
 
-## Configuration
+## Build
+```bash
+npm run typecheck
+npm run build
+npm run preview
+```
 
-Copier `.env.example` vers `.env`.
+Le build produit `dist/`, prêt pour Cloudflare Pages. Configurer la commande de build `npm run build` et le répertoire `dist`.
 
-- `VITE_API_BASE_URL` : origine publique de GPT-API. Ce n'est pas un secret.
-- `VITE_SITE_URL` : domaine canonique final, uniquement lorsqu'il pointe réellement vers cette version.
-- `VITE_NOINDEX` : garder `true` sur les previews et la recette.
+## API
+Par défaut, le site utilise `https://dev-api.unrandom.fr`. Pour changer la source : définir `VITE_API_BASE_URL` au moment du build. Les profils et projets sont chargés depuis les endpoints publics `/api/v1/public/collaborators` et `/api/v1/public/portfolio`. Le formulaire envoie vers `/api/v1/public/contact`.
 
-## Intégration API
-
-Voir [docs/API-INTEGRATION.md](docs/API-INTEGRATION.md). Le site appelle uniquement les routes publiques `/api/v1/public/*`, envoie `credentials: omit` et n'embarque aucun secret privé.
-
-Le nouvel hôte V2 doit être autorisé explicitement dans `ALLOWED_ORIGINS` côté GPT-API de développement. La production n'est pas modifiée automatiquement.
-
-## Déploiement
-
-Le workflow [Deploy PUBLIC-V2 development](.github/workflows/deploy-dev.yml) est manuel. Le projet Cloudflare Pages `unrandom-public-v2-dev` et les secrets GitHub de l'environnement `development` doivent exister avant son lancement.
-
-Voir [docs/CLOUDFLARE_PAGES.md](docs/CLOUDFLARE_PAGES.md) et [docs/SEO-RELEASE-CHECKLIST.md](docs/SEO-RELEASE-CHECKLIST.md). Aucun DNS ou site de production n'est basculé par ce dépôt.
+## À vérifier avant publication
+- Confirmer l'API de production dans `VITE_API_BASE_URL`.
+- Ajouter la page et les informations légales validées.
+- Vérifier les profils publics et leurs liens sur le site en production.
+- Vérifier la réception des demandes de contact.
